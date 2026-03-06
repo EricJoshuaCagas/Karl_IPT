@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User CRUD</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="min-h-screen bg-gray-100 text-gray-900">
+    <main class="mx-auto max-w-5xl px-4 py-12">
+        <section class="mx-auto max-w-2xl rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
+            <h1 class="text-2xl font-semibold tracking-tight text-black">
+                {% if edit_user %}Update User{% else %}Create User{% endif %}
+            </h1>
+            <p class="mt-1 text-sm text-gray-600">Fields are mapped to Django backend: first_name, last_name, email.</p>
+
+            <form method="post" action="{% url 'staff:user_crud' %}" class="mt-6 space-y-4">
+                {% csrf_token %}
+                {% if edit_user %}
+                    <input type="hidden" name="user_id" value="{{ edit_user.id }}">
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                    <div class="rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+                        {{ form.non_field_errors.0 }}
+                    </div>
+                {% endif %}
+
+                <div class="space-y-1">
+                    <label for="id_first_name" class="block text-sm font-medium text-gray-700">First name</label>
+                    <input
+                        id="id_first_name"
+                        type="text"
+                        name="first_name"
+                        value="{{ form.first_name.value|default_if_none:'' }}"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-black outline-none transition focus:border-black focus:ring-2 focus:ring-gray-300"
+                        placeholder="John"
+                    >
+                    {% if form.first_name.errors %}
+                        <p class="text-xs text-gray-600">{{ form.first_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="space-y-1">
+                    <label for="id_last_name" class="block text-sm font-medium text-gray-700">Last name</label>
+                    <input
+                        id="id_last_name"
+                        type="text"
+                        name="last_name"
+                        value="{{ form.last_name.value|default_if_none:'' }}"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-black outline-none transition focus:border-black focus:ring-2 focus:ring-gray-300"
+                        placeholder="Doe"
+                    >
+                    {% if form.last_name.errors %}
+                        <p class="text-xs text-gray-600">{{ form.last_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="space-y-1">
+                    <label for="id_email" class="block text-sm font-medium text-gray-700">Email</label>
+                    <input
+                        id="id_email"
+                        type="email"
+                        name="email"
+                        value="{{ form.email.value|default_if_none:'' }}"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-black outline-none transition focus:border-black focus:ring-2 focus:ring-gray-300"
+                        placeholder="john@example.com"
+                    >
+                    {% if form.email.errors %}
+                        <p class="text-xs text-gray-600">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="flex items-center gap-3 pt-2">
+                    <button
+                        type="submit"
+                        class="rounded-lg bg-black px-5 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800"
+                    >
+                        {% if edit_user %}Update{% else %}Create{% endif %}
+                    </button>
+
+                    {% if edit_user %}
+                        <a
+                            href="{% url 'staff:user_crud' %}"
+                            class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
+                        >
+                            Cancel
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </section>
+
+        <section class="mt-8 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div class="border-b border-gray-200 px-6 py-4">
+                <h2 class="text-lg font-semibold text-black">Users</h2>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left font-semibold uppercase tracking-wider text-gray-600">First Name</th>
+                            <th scope="col" class="px-6 py-3 text-left font-semibold uppercase tracking-wider text-gray-600">Last Name</th>
+                            <th scope="col" class="px-6 py-3 text-left font-semibold uppercase tracking-wider text-gray-600">Email</th>
+                            <th scope="col" class="px-6 py-3 text-left font-semibold uppercase tracking-wider text-gray-600">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 bg-white">
+                        {% for user in users %}
+                            <tr class="transition hover:bg-gray-50">
+                                <td class="px-6 py-4 text-gray-800">{{ user.first_name|default:"-" }}</td>
+                                <td class="px-6 py-4 text-gray-800">{{ user.last_name|default:"-" }}</td>
+                                <td class="px-6 py-4 text-gray-700">{{ user.email|default:"-" }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <a
+                                            href="{% url 'staff:user_crud' %}?edit={{ user.id }}"
+                                            class="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-100"
+                                        >
+                                            Edit
+                                        </a>
+                                        <form method="post" action="{% url 'staff:user_delete' user.id %}">
+                                            {% csrf_token %}
+                                            <button
+                                                type="submit"
+                                                class="rounded-md bg-gray-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-black"
+                                            >
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="px-6 py-10 text-center text-gray-500">No users found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
